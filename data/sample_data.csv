@@ -1,0 +1,11 @@
+creator_id,platform,content_type,views,likes,comments,shares,clicks,conversions,follows_gained,cost
+C001,Douyin,short_video,120000,8400,620,510,4600,390,1800,7800
+C002,Douyin,live_clip,95000,5300,410,305,3900,280,1200,6200
+C003,Bilibili,long_video,68000,4900,380,220,2500,210,950,5400
+C004,Xiaohongshu,image_text,54000,4600,520,260,2100,150,1300,4300
+C005,Kuaishou,short_video,88000,6100,450,330,3600,240,1100,5100
+C006,Bilibili,long_video,73000,5200,410,290,2800,260,980,5600
+C007,Xiaohongshu,short_video,61000,5000,480,310,2400,175,1420,4700
+C008,Douyin,short_video,132000,9200,700,590,5200,430,2100,8600
+C009,Kuaishou,live_clip,76000,4300,350,240,3000,190,900,4800
+C010,Bilibili,long_video,82000,6100,520,340,3100,275,1200,5900
