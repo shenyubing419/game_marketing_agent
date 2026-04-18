@@ -4,6 +4,7 @@ import pandas as pd
 
 from src.data_loader import load_tabular_file
 from src.llm_service import GameMarketingLLMService
+from src.validators import REQUIRED_COLUMNS, summarize_required_field_issues, validate_required_columns
 
 
 class MockUpload:
@@ -48,3 +49,31 @@ def test_llm_service_handles_missing_key() -> None:
     )
     assert response.ok is False
     assert "OPENAI_API_KEY" in response.error or "openai" in response.error.lower()
+
+
+def test_required_field_issue_summary_counts_null_and_blank_values() -> None:
+    df = pd.DataFrame(
+        [
+            {
+                "creator_id": "",
+                "platform": None,
+                "content_type": "short_video",
+                "views": 100,
+                "likes": None,
+                "comments": 1,
+                "shares": 1,
+                "clicks": 10,
+                "conversions": 2,
+                "follows_gained": 3,
+                "cost": 50,
+            }
+        ]
+    )
+
+    validation = validate_required_columns(df, REQUIRED_COLUMNS)
+    issues = summarize_required_field_issues(df, REQUIRED_COLUMNS)
+
+    assert validation["is_valid"] is True
+    assert issues.loc[issues["column"] == "creator_id", "blank_count"].iloc[0] == 1
+    assert issues.loc[issues["column"] == "platform", "null_count"].iloc[0] == 1
+    assert issues.loc[issues["column"] == "likes", "null_count"].iloc[0] == 1

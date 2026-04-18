@@ -19,6 +19,8 @@ REQUIRED_COLUMNS = [
     "cost",
 ]
 
+DIMENSION_COLUMNS = ["creator_id", "platform", "content_type"]
+
 
 def detect_missing_columns(df: pd.DataFrame, required_columns: Iterable[str]) -> list[str]:
     """Return missing required fields while preserving the declared business order."""
@@ -51,3 +53,27 @@ def summarize_dataset(df: pd.DataFrame) -> dict:
         "columns": df.columns.tolist(),
         "missing_values": missing_values,
     }
+
+
+def summarize_required_field_issues(df: pd.DataFrame, required_columns: Iterable[str]) -> pd.DataFrame:
+    """Summarize null/blank counts for required fields so the UI can explain degraded data quality."""
+    issues: list[dict[str, int]] = []
+    for column in required_columns:
+        if column not in df.columns:
+            continue
+
+        null_count = int(df[column].isna().sum())
+        blank_count = 0
+        if df[column].dtype == "object":
+            blank_count = int(df[column].astype(str).str.strip().eq("").sum())
+
+        issues.append(
+            {
+                "column": column,
+                "null_count": null_count,
+                "blank_count": blank_count,
+                "issue_count": null_count + blank_count,
+            }
+        )
+
+    return pd.DataFrame(issues).sort_values(["issue_count", "column"], ascending=[False, True]).reset_index(drop=True)

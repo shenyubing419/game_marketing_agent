@@ -15,11 +15,28 @@ NUMERIC_COLUMNS = [
     "cost",
 ]
 
+DIMENSION_DEFAULTS = {
+    "creator_id": "未填写达人",
+    "platform": "未填写平台",
+    "content_type": "未填写内容类型",
+}
+
 
 def coerce_numeric_columns(df: pd.DataFrame) -> pd.DataFrame:
     """Convert metric columns to numeric values and coerce invalid entries to zero."""
     for column in NUMERIC_COLUMNS:
         df[column] = pd.to_numeric(df[column], errors="coerce").fillna(0)
+    return df
+
+
+def normalize_dimension_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Fill empty business dimensions with stable labels so filters, tables, and charts remain demo-safe."""
+    for column, fallback in DIMENSION_DEFAULTS.items():
+        if column not in df.columns:
+            continue
+
+        cleaned = df[column].astype("string").str.strip()
+        df[column] = cleaned.mask(cleaned.eq(""), pd.NA).fillna(fallback)
     return df
 
 

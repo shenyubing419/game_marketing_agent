@@ -8,6 +8,7 @@ from src.analysis import (
     build_platform_summary,
     coerce_numeric_columns,
     compute_kpis,
+    normalize_dimension_columns,
 )
 from src.charts import (
     create_bar_chart,
@@ -24,7 +25,12 @@ from src.logging_utils import configure_logging
 from src.metrics import build_creator_metrics
 from src.reporting import build_review_cards, build_text_report
 from src.rule_summary import build_rule_based_summary
-from src.validators import REQUIRED_COLUMNS, summarize_dataset, validate_required_columns
+from src.validators import (
+    REQUIRED_COLUMNS,
+    summarize_dataset,
+    summarize_required_field_issues,
+    validate_required_columns,
+)
 
 st.set_page_config(
     page_title="游戏宣发分析 Agent",
@@ -227,6 +233,17 @@ def render_dataset_overview(raw_df) -> None:
     with overview_right:
         st.markdown("**缺失值概览**")
         st.dataframe(profile["missing_values"], use_container_width=True)
+
+
+def render_required_field_quality(required_field_issues) -> None:
+    """Render a compact quality warning for null or blank required fields."""
+    problematic = required_field_issues[required_field_issues["issue_count"] > 0]
+    if problematic.empty:
+        st.info("必填字段未发现空值或空白字符串，数据质量满足演示要求。")
+        return
+
+    st.warning("检测到部分必填字段存在空值或空白内容，系统会尽量兜底处理，但相关图表和结论会受数据质量影响。")
+    st.dataframe(problematic, use_container_width=True)
 
 
 def render_filter_summary(filter_summary: dict) -> None:
@@ -446,10 +463,13 @@ def main() -> None:
         st.info("请补齐关键字段后重新上传，字段名建议与系统要求保持一致。")
         st.stop()
 
+    st.subheader("2. 字段检查")
+    render_required_field_quality(summarize_required_field_issues(raw_df, REQUIRED_COLUMNS))
+
     df = coerce_numeric_columns(raw_df.copy())
+    df = normalize_dimension_columns(df)
     df = compute_kpis(df)
 
-    st.subheader("2. 字段检查")
     st.success("关键字段齐全，已完成文件读取、字段校验、数值列清洗与指标计算。")
 
     filter_options = build_filter_options(df)
